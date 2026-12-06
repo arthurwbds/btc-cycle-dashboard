@@ -3,7 +3,7 @@ import { DS } from '../config/design';
 import { ATH, RP, W200, MC, CVDD as CVDD_CONST, STHRP, LTHRP, SCENARIOS } from '../config/constants';
 import { fP } from '../utils/format';
 
-export default function ScenarioZoneChart({ price, mob, levels }) {
+export default function ScenarioZoneChart({ price, low, mob, levels }) {
   const keyLevels = levels ? [
     ...levels,
     { k: 'ath', l: 'ATH', v: ATH, c: DS.down }
@@ -19,8 +19,9 @@ export default function ScenarioZoneChart({ price, mob, levels }) {
 
   const barRow = (s) => {
     const lo = s.r[0] * 1000, hi = s.r[1] * 1000;
-    const inRange = price >= lo && price <= hi;
-    const pricePctInRow = Math.max(0, Math.min(100, ((price - lo) / (hi - lo)) * 100));
+    const ref = low || price;
+    const inRange = ref >= lo && ref < hi;
+    const pricePctInRow = Math.max(0, Math.min(100, ((ref - lo) / (hi - lo)) * 100));
 
     return (
       <div key={s.l} style={{ padding: '14px 16px', borderRadius: 10, background: DS.surface, border: `1.5px solid ${inRange ? s.c : DS.border}`, position: 'relative' }}>
@@ -28,10 +29,10 @@ export default function ScenarioZoneChart({ price, mob, levels }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ width: 10, height: 10, borderRadius: '50%', background: s.c, flexShrink: 0 }} />
             <span style={{ fontWeight: 700, fontSize: 14, color: s.c }}>{s.l}</span>
-            {s.hl && <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: s.c, color: DS.bg, marginLeft: 4 }}>PROBABLE</span>}
+            {s.hl && <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: s.c, color: DS.bg, marginLeft: 4 }}>LE PLUS PROBABLE</span>}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span style={{ fontSize: 16, fontFamily: DS.mono, fontWeight: 600, color: DS.text }}>{`$${s.r[0]}K \u2014 $${s.r[1]}K`}</span>
+            <span style={{ fontSize: 16, fontFamily: DS.mono, fontWeight: 600, color: DS.text }}>{s.rl}</span>
             <span style={{ fontSize: 18, fontWeight: 700, fontFamily: DS.mono, color: s.c }}>{`${s.p}%`}</span>
           </div>
         </div>
@@ -43,7 +44,7 @@ export default function ScenarioZoneChart({ price, mob, levels }) {
           <div style={{ fontSize: 15, color: DS.text2 }}>{s.z}</div>
           <div style={{ display: 'flex', gap: 12 }}>
             <span style={{ fontSize: 14, fontFamily: DS.mono, color: DS.down }}>{`DD: ${s.dd[0]}% / ${s.dd[1]}%`}</span>
-            {inRange && <span style={{ fontSize: 14, fontWeight: 700, color: s.c }}>ACTIF</span>}
+            {inRange && <span style={{ fontSize: 14, fontWeight: 700, color: s.c }}>PLUS BAS ACTUEL ICI</span>}
           </div>
         </div>
       </div>
@@ -58,7 +59,7 @@ export default function ScenarioZoneChart({ price, mob, levels }) {
       </div>
       {SCENARIOS.map(s => barRow(s))}
       <div style={{ padding: '14px 16px', background: DS.borderLight, borderRadius: 10, marginTop: 4 }}>
-        <div style={{ fontSize: 14, fontWeight: 600, color: DS.text2, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.5 }}>Niveaux de support</div>
+        <div style={{ fontSize: 14, fontWeight: 600, color: DS.text2, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.5 }}>Niveaux de référence</div>
         <div style={{ display: 'grid', gridTemplateColumns: mob ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)', gap: 8 }}>
           {keyLevels.map(l => {
             const below = price < l.v;

@@ -78,17 +78,27 @@ archive/         → Anciennes versions HTML monolithiques
 ## Données & Constantes
 
 ### Valeurs hardcodées (`src/config/constants.js`)
-Certaines métriques sont hardcodées et doivent être mises à jour manuellement :
-- `ATH` = $126,198 (6 oct 2025)
-- `RP` = $55,182 — Realized Price
-- `CVDD` = $46,261 — Cumulative Value Days Destroyed
-- `W200` = $57,926 — 200-week SMA
-- `MC` = $58,096 — Mining Cost estimate
-- `STHRP` = $72,000 — STH Realized Price
-- `LTHRP` = $38,000 — LTH Realized Price
-- `MA111` = $90,000 — 111-day MA
-- `MA2Y` = $75,000 — 2-Year MA x5
+Valeurs de repli, utilisées seulement si le flux Coin Metrics ne répond pas (relevé du 5 déc. 2026) :
+- `ATH` = $126,198 (6 oct 2025, en séance) · `ATH_CLOSE` = $124,824
+- `RP` = $51,799 — Realized Price
+- `W200` = $68,455 — moyenne 200 semaines (1 400 jours)
+- `MA111` = $75,443 · `MA2Y` = $88,273 (730 jours) · `SMA200D` = $70,846
+- `STHRP` = $72,700 · `LTHRP` = $48,300
+- `CVDD` = $46,261 — dernière valeur fiable (fév. 2026), le flux est en panne
+- `MC` = $58,096 — coût de minage, estimation fixe de fév. 2026
+- `LOW_SO_FAR`, `RP_EPISODES`, `BOTTOM_WINDOW`, `TOP_SPACING` — repères de cycle (rapport du 6 déc. 2026)
 - `SUPPLYTOTAL` = 19,800,000 BTC
+
+### Données de cycle recalculées chaque jour (`src/hooks/useCycleData.js`)
+- Source : API communautaire Coin Metrics (prix, MVRV, émission en dollars), appelée depuis le navigateur, cache local 3 h
+- En découlent : prix réalisé, MVRV, NUPL, Puell, moyennes 111 / 200 / 730 / 1 400 jours, zone active, jours sous le prix réalisé
+- Financement du perpétuel : moyenne 7 jours Deribit, annualisée
+- Le Worker reste la source de SOPR, RHODL, STH-RP, hashrate et ETF (palier gratuit de bitcoin-data.com : séries différées de 7 jours, 10 requêtes/heure)
+
+### Prévisions figées (`src/data/forecast.js`)
+- Fichier GÉNÉRÉ, ne pas l'éditer à la main : il est produit à partir des registres de prévisions du 6 déc. 2026 (empreintes vérifiées avant écriture)
+- Affiché par `ForecastPanel` / `ForecastFan` (onglets Prévisions et Projections)
+- Les registres ne se réécrivent jamais ; aux échéances on ajoute les scores, on ne modifie pas les prévisions
 
 ### Données live (via Worker)
 - `useLiveData.js` — fetch depuis le Worker proxy, deltas calculés entre fetches
@@ -107,7 +117,11 @@ Certaines métriques sont hardcodées et doivent être mises à jour manuellemen
 | picycle | PiCycleView | Pi Cycle Top indicator |
 | miners | MinersView | Puell, hashrate, mining cost, panel10.png |
 | derivatives | DerivativesView | OI, funding, liquidations, panel9.png |
-| scenarios | ScenariosView | Scénarios bear, Monte Carlo |
+| scenarios | ScenariosView | Trois scénarios à 12 mois, repères de temps |
+| projections | ProjectionsView | Onglet « Prévisions » : état du cycle, éventail figé, scénarios, repères d'invalidation |
+| models | ModelsView | Onglet « Projections » : modèles de prix, éventail figé |
+| zones | ZoneAnalysisView | Durée par zone de prix |
+| rawdata | RawDataView | Tableaux de cycles recalculés |
 | connectors | ConnectorsView | Connexion/debug worker |
 | tradingview | TradingViewView | Widget TradingView embarqué |
 

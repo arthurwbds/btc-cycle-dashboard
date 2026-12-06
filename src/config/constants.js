@@ -1,18 +1,39 @@
 import { DS } from './design';
 
-export const ATH = 126198;
+export const ATH = 126198;            // plus haut en séance, 6 oct. 2025
+export const ATH_CLOSE = 124824;      // plus haute clôture, 6 oct. 2025
 export const ATHDATE = '2025-10-06';
 export const HALVING = '2024-04-19';
+// Valeurs de repli (6 déc. 2026), utilisées seulement si les flux ne répondent pas.
+// Les valeurs affichées viennent de useCycleData (Coin Metrics, recalcul quotidien).
 export const MC = 58096;
-export const RP = 55182;
-export const W200 = 57926;
-export const CVDD = 46261;
-export const STHRP = 72000;
-export const LTHRP = 38000;
-export const MA111 = 90000;
-export const MA2Y = 75000;
+export const RP = 51799;
+export const W200 = 68455;
+export const CVDD = 46261;            // dernière valeur fiable (fév. 2026) ; le CVDD ne peut presque pas baisser
+export const STHRP = 72700;
+export const LTHRP = 48300;
+export const MA111 = 75443;
+export const MA2Y = 88273;
+export const SMA200D = 70846;
 export const SUPPLYTOTAL = 19800000;
 export const NEXT_HALVING = '2028-04-15';
+
+// Plus bas du cycle à ce jour (repli ; la valeur affichée est recalculée chaque jour)
+export const LOW_SO_FAR = { date: '2026-12-05', close: 42835, wick: 40782 };
+
+// Première clôture sous le prix réalisé, et ce qu'ont donné les cinq épisodes passés
+export const RP_EPISODE_START = '2026-12-04';
+export const RP_EPISODES = [
+  { ep: '2011', start: '9 sept. 2011', mvrv: 0.78, toBottom: 70, drop: -58, daysUnder: 152 },
+  { ep: '2014-15', start: '4 oct. 2014', mvrv: 0.95, toBottom: 102, drop: -47, daysUnder: 304 },
+  { ep: '2018', start: '19 nov. 2018', mvrv: 0.98, toBottom: 26, drop: -34, daysUnder: 134 },
+  { ep: 'Mars 2020', start: '12 mars 2020', mvrv: 0.88, toBottom: 4, drop: 0, daysUnder: 6 },
+  { ep: '2022', start: '13 juin 2022', mvrv: 0.96, toBottom: 149, drop: -29, daysUnder: 179 },
+];
+// Fenêtre du creux déduite de ces épisodes : 4 à 149 jours après le 4 déc. 2026, médiane 70
+export const BOTTOM_WINDOW = { start: '2026-12-08', median: '2027-02-12', end: '2027-05-02' };
+// Écart entre sommets de cycle : 1 473, 1 423, 1 428 jours (seule régularité qui résiste au test)
+export const TOP_SPACING = { min: 1423, mean: 1441, max: 1473 };
 
 export const CYCLES = [
   { name: 'C1 2011-13', halvD: '2012-11-28', peak: 1177, bottom: 152, peakD: 367, botD: 544 },
@@ -31,6 +52,8 @@ export const OCLEVELS = [
   { k: 'lthrp', l: 'LTH Realized Price', v: LTHRP, c: DS.up }
 ];
 
+// Appr\u00e9ciation qualitative saisie \u00e0 la main (f\u00e9v. 2026), non mesur\u00e9e.
+export const EXHAUST_AS_OF = 'f\u00e9v. 2026';
 export const EXHAUST = [
   { n: 1, l: 'Levier', d: 'Liquidations en cascade', dur: 'Jours/sem.', st: 'done', p: 100, icon: '\u26A1' },
   { n: 2, l: 'Retail', d: 'Panique retail, capitulation \u00e9motionnelle', dur: '1-3 mois', st: 'active', p: 70, icon: '\uD83D\uDE31' },
@@ -39,28 +62,30 @@ export const EXHAUST = [
   { n: 5, l: 'STH Capitulation', d: 'Derniers vendeurs forc\u00e9s', dur: 'Final', st: 'pending', p: 5, icon: '\uD83C\uDFF3' }
 ];
 
+// Scénarios à 12 mois tirés des trajectoires simulées (prévisions figées le 6 déc. 2026).
+// p = ensemble des modèles, pNoPL = sans loi de puissance. r = plus bas du cycle, en milliers de $.
 export const SCENARIOS = [
-  { l: 'Shallow', z: '200W MA tient', r: [58, 65], dd: [-48, -52], p: 20, c: DS.up },
-  { l: 'Mod\u00e9r\u00e9', z: 'Sous RP \u2192 CVDD', r: [45, 55], dd: [-56, -64], p: 50, c: DS.accent, hl: true },
-  { l: 'Deep', z: 'Touche CVDD', r: [35, 45], dd: [-64, -72], p: 25, c: DS.warn },
-  { l: 'Extr\u00eame', z: 'Sous CVDD', r: [25, 35], dd: [-72, -80], p: 5, c: DS.down }
+  { l: 'Le creux tient', z: 'Plus bas \u2265 38 K$', r: [38, 45], rl: '\u2265 $38K', dd: [-64, -70], p: 46, pNoPL: 40, c: DS.accent, hl: true },
+  { l: 'Derni\u00e8re jambe', z: 'Plus bas entre 30 et 38 K$', r: [30, 38], rl: '$30K \u2013 $38K', dd: [-70, -76], p: 32, pNoPL: 33, c: DS.warn },
+  { l: 'Hiver profond', z: 'Plus bas sous 30 K$', r: [15, 30], rl: '< $30K', dd: [-76, -88], p: 22, pNoPL: 28, c: DS.down }
 ];
 
+// Repères de temps : ce que disent les données, sans « confiance » chiffrée inventée.
 export const TIMING = [
-  { m: 'ATH + 383j', calc: '6 oct 25 + 383j', result: '24 oct 2026', conf: 0.7 },
-  { m: 'Halving + 863j', calc: '19 avr 24 + 863j', result: 'Sep 2026', conf: 0.8 },
-  { m: 'Next Halv. - 513j', calc: 'Avr 28 - 513j', result: 'Oct-Nov 2026', conf: 0.75 }
+  { m: 'Jours sous le prix r\u00e9alis\u00e9', calc: '1re cl\u00f4ture dessous : 4 d\u00e9c. 2026. Cinq \u00e9pisodes pass\u00e9s : creux 4 \u00e0 149 j plus tard', result: '8 d\u00e9c. 2026 \u2013 2 mai 2027', note: 'm\u00e9diane mi-f\u00e9v. 2027' },
+  { m: 'Dur\u00e9e sommet \u2192 creux', calc: 'En cl\u00f4ture : 406, 364, 366 j. D\u00e9j\u00e0 d\u00e9pass\u00e9 ; intervalle honn\u00eate \u00e0 95 % : 261\u2013496 j', result: 'au plus tard ~f\u00e9v. 2027', note: 'si l\u2019intervalle tient (3 cycles)' },
+  { m: '\u00c9cart entre sommets', calc: '1 473, 1 423, 1 428 j : seule r\u00e9gularit\u00e9 qui r\u00e9siste au test (p \u2264 0,003)', result: 'ao\u00fbt \u2013 oct. 2029', note: 'rep\u00e8re, pas une pr\u00e9vision' }
 ];
 
 export const INFO = {
   mvrv: 'MVRV compare le prix actuel au prix moyen d\'achat de tous les BTC (Realized Price). <1 = march\u00e9 sous-\u00e9valu\u00e9, signal d\'accumulation historique.',
   fg: 'Indice de sentiment du march\u00e9 0-100. Extreme Fear (<20) = panique, bon moment pour acheter. Extreme Greed (>80) = euphorie, prudence.',
   mining: 'Marge des mineurs = \u00e9cart entre le prix BTC et le co\u00fbt moyen de minage.',
-  funding: 'Taux de financement des positions futures. N\u00e9gatif = les shorts paient les longs (signal contrarian haussier).',
+  funding: 'Taux de financement des positions futures. N\u00e9gatif = les vendeurs \u00e0 d\u00e9couvert paient les acheteurs : le march\u00e9 est pench\u00e9 \u00e0 la baisse. Favorise les rebonds, ne dit rien du niveau final du creux.',
   nupl: 'Net Unrealized Profit/Loss. <0 = le r\u00e9seau est globalement en perte. Zone de capitulation.',
   supply: 'Pourcentage du supply BTC en profit. ~50% = \u00e9quilibre historique des bottoms. >95% = top.',
   asopr: 'Adjusted Spent Output Profit Ratio. <1 = les BTC vendus le sont \u00e0 perte en moyenne.',
-  puell: 'Revenu quotidien des mineurs vs moyenne 365j. <0.5 = zone d\'achat. >4 = top.',
+  puell: 'Revenu quotidien des mineurs vs moyenne 365j. Aux creux de cycle pass\u00e9s : 0,29 \u00e0 0,39. >4 = top.',
   rsi: 'Relative Strength Index sur 14 jours. <30 = survendu. >70 = surachet\u00e9.',
   rhodl: 'Ratio entre les coins r\u00e9cents et anciens. <2 = accumulation. >50 = distribution.',
   hash: 'Croisement des MAs du hashrate. SMA30 < SMA60 = "Down" = capitulation mineurs (signal d\'achat).',

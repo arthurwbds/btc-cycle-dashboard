@@ -2,14 +2,14 @@ import React from 'react';
 import { DS } from '../../config/design';
 
 export default function CountdownBadge({ daysRange, targetLabel, startPct, endPct, x, barY, mob }) {
-  if (!daysRange || daysRange[0] <= 0) return null;
+  if (!daysRange || daysRange[1] <= 0) return null;
 
   const x1 = x(startPct);
   const x2 = x(endPct);
   const midX = (x1 + x2) / 2;
   const bracketY = barY - 8;
 
-  const badgeText = `${daysRange[0]}-${daysRange[1]}d to ${targetLabel}`;
+  const badgeText = `${targetLabel}: ${daysRange[0]}-${daysRange[1]}d`;
   const charWidth = mob ? 6 : 7;
   const textWidth = badgeText.length * charWidth;
   const padX = 10;

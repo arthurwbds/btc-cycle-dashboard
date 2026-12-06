@@ -1,5 +1,34 @@
 # Handoff — BTC Cycle Dashboard
 
+## Date : 6 déc 2026 — mise à jour « cycles »
+
+### Branche : `claude/maj-cycles-2026-12-06` → mergée dans `master`
+
+### Ce qui a changé
+- Nouveau hook `useCycleData` : prix réalisé, MVRV, NUPL, Puell, moyennes 111/200/730/1 400 j recalculés chaque jour (Coin Metrics), financement 7 jours (Deribit)
+- Onglet Prévisions réécrit : état du creux, éventail des prévisions figées le 6 déc. 2026, trois scénarios à 12 mois, repères d'invalidation, chronologie réelle
+- Onglet Projections : l'ancienne simulation « Monte Carlo » (dérive fixe −30 %/an) est remplacée par l'éventail figé
+- Scénarios, Zones, Raw Data, On-Chain, Miners, Dérivés, Dashboard : chiffres et dates recalculés, niveaux factices retirés
+- `src/data/forecast.js` est généré depuis les registres de prévisions (ne pas éditer à la main)
+
+### Problèmes connus, non corrigés
+- Worker : le KV n'est plus rafraîchi depuis le 29 nov. 2026 (bitcoin-data.com renvoie 429, palier gratuit passé à 10 req/h et séries différées de 7 jours). SOPR, RHODL, STH-RP datent donc du 22 nov. ; la date est affichée sur le site
+- Flux « terminal price » cassé → CVDD et Balanced Price figés à leur valeur de fév. 2026 (affiché comme tel)
+- `/oi` sous-compte quand une bourse ne répond pas → le site prend la plus grande des deux mesures
+- Phases d'exhaustion : appréciation qualitative de fév. 2026, non mesurée (affiché comme tel)
+- Compteur ETF du flux partiel ; coût de minage fixe
+- `montecarlo.js`, `MonteCarloChart.jsx`, `CountdownBadge.jsx` ne sont plus utilisés (laissés en place)
+
+### Déploiement
+- `npm run build` puis copie de `dist/*` vers Hostinger (`public_html/cycle/`) — à refaire après ce merge
+
+### Prochaines échéances
+- Notation des prévisions : 31 déc. 2026, 7 mars 2027, 6 juin 2027, 6 déc. 2027, 5 déc. 2028, 5 déc. 2029
+
+---
+
+## Historique (fév. 2026)
+
 ## Date : 15 fév 2026
 
 ## Branche active : `master` (prod)

@@ -5,6 +5,7 @@ import { useScreen } from './hooks/useScreen';
 import { useLiveData } from './hooks/useLiveData';
 import { useCalc } from './hooks/useCalc';
 import { useHistoricalData } from './hooks/useHistoricalData';
+import { useCycleData } from './hooks/useCycleData';
 import { useHashrateHistory } from './hooks/useHashrateHistory';
 import FakeBadge from './components/FakeBadge';
 import DashboardView from './views/DashboardView';
@@ -60,7 +61,8 @@ export default function App() {
   }, [activeTab]);
 
   const live = useLiveData();
-  const calc = useCalc(live);
+  const cyc = useCycleData();
+  const calc = useCalc(live, cyc);
   const hist = useHistoricalData();
   const hrHist = useHashrateHistory();
 
@@ -75,7 +77,7 @@ export default function App() {
       case 'scenarios': return <ScenariosView live={live} calc={calc} mob={mob} />;
       case 'connectors': return <ConnectorsView live={live} mob={mob} />;
       case 'tradingview': return <TradingViewView />;
-      case 'rawdata': return <RawDataView live={live} />;
+      case 'rawdata': return <RawDataView live={live} calc={calc} />;
       case 'zones': return <ZoneAnalysisView live={live} calc={calc} mob={mob} />;
       case 'projections': return <ProjectionsView live={live} calc={calc} mob={mob} />;
       case 'sources': return <SourcesView />;

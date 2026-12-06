@@ -342,6 +342,18 @@
   white-space: nowrap;
 }
 
+.sb-cell--wrap {
+  white-space: normal;
+  font-family: var(--font);
+  line-height: 1.45;
+}
+
+.sb-assessment--strong {
+  font-size: 14px;
+  color: var(--text-primary, #fff);
+  font-weight: 600;
+}
+
 .sb-assessment {
   font-family: var(--font);
   font-size: 13px;

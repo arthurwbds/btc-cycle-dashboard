@@ -24,7 +24,7 @@ export default function CyclePosition({ mob }) {
           <div key={`${i}n`} style={{ padding: 10, borderBottom: `1px solid ${DS.borderLight}`, color: DS.text2, fontSize: 14 }}>{r.n}</div>
         ])}
       </div>
-      <div style={{ marginTop: 24, fontSize: 13, letterSpacing: 2, color: DS.text3, fontWeight: 600, marginBottom: 10 }}>CONVERGENCE TIMING</div>
+      <div style={{ marginTop: 24, fontSize: 13, letterSpacing: 2, color: DS.text3, fontWeight: 600, marginBottom: 10 }}>REPÈRES DE TEMPS</div>
       {TIMING.map((t, i) => (
         <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: `1px solid ${DS.borderLight}` }}>
           <div style={{ fontSize: 15, color: DS.text2, fontWeight: 500 }}>{t.m}</div>
@@ -35,8 +35,8 @@ export default function CyclePosition({ mob }) {
         </div>
       ))}
       <div style={{ background: `${DS.accent}08`, border: `1px solid ${DS.accent}20`, borderRadius: 10, padding: '14px 16px', marginTop: 14, textAlign: 'center' }}>
-        <div style={{ fontSize: 12, letterSpacing: 3, color: DS.accent, opacity: 0.8, fontWeight: 600 }}>CONSENSUS</div>
-        <div style={{ fontSize: mob ? 18 : 24, fontWeight: 800, color: DS.accent, fontFamily: DS.mono, marginTop: 4 }}>SEP — NOV 2026</div>
+        <div style={{ fontSize: 12, letterSpacing: 3, color: DS.accent, opacity: 0.8, fontWeight: 600 }}>FENÊTRE DU CREUX</div>
+        <div style={{ fontSize: mob ? 18 : 24, fontWeight: 800, color: DS.accent, fontFamily: DS.mono, marginTop: 4 }}>DÉC. 2026 — MAI 2027</div>
       </div>
     </div>
   );
