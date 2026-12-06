@@ -20,7 +20,8 @@
 - `montecarlo.js`, `MonteCarloChart.jsx`, `CountdownBadge.jsx` ne sont plus utilisés (laissés en place)
 
 ### Déploiement
-- `npm run build` puis copie de `dist/*` vers Hostinger (`public_html/cycle/`) — à refaire après ce merge
+- Mis en ligne le 6 déc. 2026 (build `index-C1MQnWqa.js`), vérifié dans un navigateur neuf sur https://cryptoquant.fr/cycle/
+- Depuis la box : compte FTP limité à `public_html/cycle`, script `~/btc-cycles/deploy-cycle.sh` (accès hors dépôt). Les fichiers envoyés doivent être en 644, sinon le serveur renvoie 403
 
 ### Prochaines échéances
 - Notation des prévisions : 31 déc. 2026, 7 mars 2027, 6 juin 2027, 6 déc. 2027, 5 déc. 2028, 5 déc. 2029
