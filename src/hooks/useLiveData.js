@@ -180,6 +180,8 @@ export function useLiveData() {
 
       const sopr = get('sopr');
       if (sopr?.sopr != null) bg.sopr = parseFloat(sopr.sopr);
+      // Date des séries on-chain (le palier gratuit les diffère de 7 jours)
+      if (sopr?.d) bg.onchainAsOf = sopr.d;
 
       const asopr = get('asopr');
       if (asopr?.asopr != null) bg.asopr = parseFloat(asopr.asopr);
@@ -203,10 +205,12 @@ export function useLiveData() {
       if (puell?.puellMultiple != null) bg.puellMultiple = parseFloat(puell.puellMultiple);
 
       const pl = get('profit-loss');
-      if (pl?.profitLoss != null) bg.supplyProfitPct = parseFloat(pl.profitLoss);
+      // profitLoss est le rapport offre en profit / offre en perte ; on le ramène à un pourcentage en profit
+      if (pl?.profitLoss != null) { const r_ = parseFloat(pl.profitLoss); bg.supplyProfitPct = (r_ / (1 + r_)) * 100; }
 
       const sp = get('supply-profit');
-      if (sp?.supplyProfit != null) bg.supplyProfitBtc = parseFloat(sp.supplyProfit);
+      const spBtc = sp?.supplyProfitBtc ?? sp?.supplyProfit;
+      if (spBtc != null) bg.supplyProfitBtc = parseFloat(spBtc);
 
       const rhodl = get('rhodl-ratio');
       if (rhodl?.rhodlRatio != null) bg.rhodl = parseFloat(rhodl.rhodlRatio);

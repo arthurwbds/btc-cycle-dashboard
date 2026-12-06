@@ -3,18 +3,21 @@ import DataTable from '../components/DataTable';
 import {
   getCycleKeyDates,
   getCycleDuration,
-  ONCHAIN_AT_BOTTOM,
+  getOnchainAtBottom,
   getMvrvAtBottom,
-  BEAR_DRAWDOWNS,
+  getBearDrawdowns,
   POST_HALVING,
   FIB_EXTENSIONS,
 } from '../data/cycle-constants';
 import { RP } from '../config/constants';
 
-export default function RawDataView({ live }) {
-  const keyDates = getCycleKeyDates(live?.price);
+export default function RawDataView({ live, calc }) {
+  const cyc = calc?.cyc;
+  const keyDates = getCycleKeyDates(live?.price, cyc);
   const duration = getCycleDuration();
-  const mvrv = getMvrvAtBottom(live?.price, RP);
+  const mvrv = getMvrvAtBottom(live?.price, calc?.rp || RP, cyc);
+  const ONCHAIN_AT_BOTTOM = getOnchainAtBottom(cyc, calc?.cvdd);
+  const BEAR_DRAWDOWNS = getBearDrawdowns();
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
@@ -37,6 +40,7 @@ export default function RawDataView({ live }) {
         title="Durée des cycles (jours)"
         columns={duration.columns}
         rows={duration.rows}
+        note={duration.note}
       />
 
       <DataTable
@@ -44,12 +48,14 @@ export default function RawDataView({ live }) {
         columns={ONCHAIN_AT_BOTTOM.columns}
         rows={ONCHAIN_AT_BOTTOM.rows}
         highlightCol={ONCHAIN_AT_BOTTOM.highlightCol}
+        note={ONCHAIN_AT_BOTTOM.note}
       />
 
       <DataTable
         title="MVRV au bottom"
         columns={mvrv.columns}
         rows={mvrv.rows}
+        note={mvrv.note}
       />
 
       <DataTable

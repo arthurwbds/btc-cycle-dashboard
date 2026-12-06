@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { DS } from '../../config/design';
-import { ATH, ATHDATE, HALVING, NEXT_HALVING, CVDD, TIMING } from '../../config/constants';
+import { ATH, ATHDATE, HALVING, NEXT_HALVING, CVDD, TIMING, BOTTOM_WINDOW } from '../../config/constants';
 import { fP } from '../../utils/format';
 import {
   addDays, calcPhases, calcATLDate, calcMilestones,
@@ -8,7 +8,6 @@ import {
 } from './cycleUtils';
 import PhaseSegment from './PhaseSegment';
 import MilestoneNode from './MilestoneNode';
-import CountdownBadge from './CountdownBadge';
 import CursorMarker from './CursorMarker';
 import CollapsiblePanel from '../CollapsiblePanel';
 import ZoneAnalysisView from '../../views/ZoneAnalysisView';
@@ -63,7 +62,7 @@ export default function CycleRoadmap({ live, calc, mob }) {
   const barY = mob ? 60 : 90;
   const barH = mob ? 14 : 16;
 
-  const atlPct = milestones.find(m => m.label === 'ATL est.')?.positionPct ?? 50;
+  const atlPct = dateToPercent(BOTTOM_WINDOW.end, timelineStart, timelineEnd);
   const tooltipLeftPct = (x(cursorPct) / W) * 100;
   const drop = calc?.drop ?? ((ATH - price) / ATH * 100);
 
@@ -125,13 +124,6 @@ export default function CycleRoadmap({ live, calc, mob }) {
           />
         ))}
 
-        {countdown.minDays > 0 && (
-          <CountdownBadge
-            daysRange={[countdown.minDays, countdown.maxDays]} targetLabel="ATL"
-            startPct={cursorPct} endPct={atlPct} x={x} barY={barY} mob={mob}
-          />
-        )}
-
         <CursorMarker positionPct={cursorPct} x={x} trackY={barY} barH={barH} mob={mob} />
       </svg>
 
@@ -140,6 +132,11 @@ export default function CycleRoadmap({ live, calc, mob }) {
         <div className="cursor-tooltip__label" style={{ color: DS.up, fontFamily: DS.display }}>WE ARE HERE</div>
         <div className="cursor-tooltip__price" style={{ color: DS.text, fontFamily: DS.mono }}>${fP(price)}</div>
         <div className="cursor-tooltip__ath" style={{ color: DS.down, fontFamily: DS.mono }}>-{drop.toFixed(1)}% from ATH</div>
+        {countdown.maxDays > 0 && (
+          <div className="cursor-tooltip__ath" style={{ color: DS.gold, fontFamily: DS.mono }}>
+            {`fenêtre du creux : ${Math.max(0, countdown.minDays)}–${countdown.maxDays} j`}
+          </div>
+        )}
       </div>
 
       <CollapsiblePanel label="Zones · On-Chain · Projections">

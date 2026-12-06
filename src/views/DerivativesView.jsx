@@ -10,22 +10,48 @@ import ImagePlaceholder from '../components/ImagePlaceholder';
 export default function DerivativesView({ live, calc, mob }) {
   const d = live.deltas || {};
   const fr = live.fundingRateBG ?? live.fundingRate;
-  const oi = live.openInterestAgg ?? live.openInterestBG ?? live.openInterest;
+  // L'agrégat sous-compte quand une bourse ne répond pas : plus grande des deux mesures
+  const oi = calc.oi || live.openInterest;
+  const f7 = calc.funding7d;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {/* Section banner — Replace with derivatives / leverage illustration */}
       <ImagePlaceholder variant="section" section="derivatives" overlay="bottom" src="/panel9.png" />
       <div className="stat-grid">
-        <StatCard label="Funding Rate" value={`${fr.toFixed(4)}%`} delta={d.fundingRate} status={fr < -0.01 ? 'up' : fr > 0.05 ? 'down' : 'neutral'} fake={isFake(live.fakes, 'fundingRate')} />
+        <StatCard label="Funding Binance (8 h)" value={`${fr.toFixed(4)}%`} delta={d.fundingRate} status={fr < -0.01 ? 'up' : fr > 0.05 ? 'down' : 'neutral'} fake={isFake(live.fakes, 'fundingRate')} />
         <StatCard label="Open Interest" value={fB(oi)} delta={d.openInterest} status={oi > 60e9 ? 'down' : oi < 30e9 ? 'up' : 'neutral'} fake={isFake(live.fakes, 'openInterest')} />
         <FearGreedCard value={live.fearGreed} fgLabel={live.fgLabel} fake={isFake(live.fakes, 'fearGreed')} delta={d.fearGreed} />
         <StatCard label="Score Dérivés" value={`${calc.derivs}/100`} status={calc.derivs < 25 ? 'up' : calc.derivs > 70 ? 'down' : 'neutral'} fake={isFake(live.fakes, 'fundingRate', 'openInterest', 'fearGreed')} />
       </div>
 
+      <div className="card">
+        <div className="card-header">
+          <div className="card-title">⚖ Financement du perpétuel — moyenne 7 jours</div>
+          <div className="card-badge">DERIBIT</div>
+        </div>
+        <div className="card-body">
+          <div style={{ display: 'grid', gridTemplateColumns: mob ? '1fr' : '260px 1fr', gap: 24, alignItems: 'center' }}>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: 42, fontWeight: 700, fontFamily: DS.mono, color: DSCard.text }}>{f7 != null ? `${f7 > 0 ? '+' : ''}${f7.toFixed(0)} %` : '—'}</div>
+              <div style={{ fontSize: 15, color: DSCard.text3, marginTop: 4 }}>par an, annualisé</div>
+              <div style={{ fontSize: 15, fontWeight: 600, color: DSCard.accent, marginTop: 8 }}>
+                {f7 == null ? 'Flux indisponible' : f7 < -5 ? '▼ Marché penché à la baisse' : f7 < 0 ? '▼ Légèrement négatif' : f7 < 15 ? '● Normal' : '▲ Acheteurs à levier'}
+              </div>
+            </div>
+            <div style={{ fontSize: 15, color: DSCard.text2, lineHeight: 1.65 }}>
+              Moyenne historique : +7,6 % par an. Le 6 déc. 2026 : −23 %, plus bas que 98,8 % des jours depuis 2019.
+              Les neuf épisodes passés sous −5 % : médiane +19 % à 90 jours (contre +6 % en temps normal), 6 fois sur 9 en hausse,
+              mais 5 fois sur 9 le prix a d’abord perdu 11 à 21 % de plus. Cela favorise les rebonds et ne dit rien du niveau final du creux.
+              Signal à surveiller : un financement redevenu positif alors que le prix est plus bas.
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div style={{ display: 'grid', gridTemplateColumns: mob ? '1fr' : '1fr 1fr', gap: 24 }}>
         <div className="card">
-          <div className="card-header"><div className="card-title">📈 Funding Rate</div></div>
+          <div className="card-header"><div className="card-title">📈 Funding Rate (Binance, 8 h)</div></div>
           <div className="card-body">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div style={{ textAlign: 'center', padding: '20px 0' }}>

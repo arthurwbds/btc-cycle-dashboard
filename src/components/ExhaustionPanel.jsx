@@ -1,6 +1,6 @@
 import React from 'react';
 import { DS } from '../config/design';
-import { EXHAUST, SCENARIOS } from '../config/constants';
+import { EXHAUST, EXHAUST_AS_OF, SCENARIOS } from '../config/constants';
 
 export default function ExhaustionPanel({ pct, mob }) {
   return (
@@ -8,7 +8,7 @@ export default function ExhaustionPanel({ pct, mob }) {
       <div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
           <div style={{ fontSize: mob ? 36 : 44, fontWeight: 800, fontFamily: DS.mono, color: DS.warn }}>{`${pct}%`}</div>
-          <div style={{ fontSize: 14, color: DS.text3, lineHeight: 1.4 }}>Exhaustion globale</div>
+          <div style={{ fontSize: 14, color: DS.text3, lineHeight: 1.4 }}>Exhaustion globale<br />appréciation qualitative de {EXHAUST_AS_OF}, non mesurée</div>
         </div>
         {EXHAUST.map((e, i) => (
           <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: `1px solid ${DS.borderLight}` }}>
@@ -24,13 +24,13 @@ export default function ExhaustionPanel({ pct, mob }) {
         ))}
       </div>
       <div>
-        <div style={{ fontSize: 13, letterSpacing: 2, color: DS.text3, fontWeight: 600, marginBottom: 12 }}>SCÉNARIOS BOTTOM</div>
+        <div style={{ fontSize: 13, letterSpacing: 2, color: DS.text3, fontWeight: 600, marginBottom: 12 }}>SCÉNARIOS À 12 MOIS</div>
         {SCENARIOS.map((s, i) => (
           <div key={i} style={{ background: s.hl ? `${s.c}08` : DS.surface2, border: `1px solid ${s.hl ? `${s.c}30` : DS.borderLight}`, borderRadius: 10, padding: '12px 14px', marginBottom: 8 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <div style={{ fontSize: 16, fontWeight: s.hl ? 700 : 500, color: s.hl ? DS.text : DS.text2 }}>{s.l}</div>
-                <div style={{ fontSize: 13, color: DS.text3, marginTop: 2 }}>{`${s.z} \u2192 ${s.r[0]}K-${s.r[1]}K`}</div>
+                <div style={{ fontSize: 13, color: DS.text3, marginTop: 2 }}>{s.z}</div>
               </div>
               <div style={{ fontSize: 20, fontWeight: 800, fontFamily: DS.mono, color: s.c }}>{`${s.p}%`}</div>
             </div>

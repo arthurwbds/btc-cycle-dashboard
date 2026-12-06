@@ -4,7 +4,7 @@ import DataTable from '../components/DataTable';
 import PriceDepthGauge from '../components/PriceDepthGauge';
 import ZoneDurationRingGauge from '../components/ZoneDurationRingGauge';
 import ZoneStatusStrip from '../components/ZoneStatusStrip';
-import { getAllZones, ZONE_DURATION_DATA, ZONE_DEFINITIONS, getCurrentZoneStatus } from '../data/zone-history';
+import { getAllZones, getZoneDurationData, ZONE_DEFINITIONS, getCurrentZoneStatus } from '../data/zone-history';
 
 const hudCard = {
   background: 'rgba(26, 28, 37, 0.85)',
@@ -26,8 +26,10 @@ const eyebrow = {
 };
 
 export default function ZoneAnalysisView({ live, calc, mob }) {
-  const zones = getAllZones();
-  const status = getCurrentZoneStatus();
+  const cyc = calc?.cyc;
+  const zones = getAllZones(cyc, live?.price);
+  const status = getCurrentZoneStatus(cyc);
+  const ZONE_DURATION_DATA = getZoneDurationData(cyc);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>

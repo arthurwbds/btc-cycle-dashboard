@@ -56,9 +56,9 @@ export default function DashboardView({ live, calc, hist, mob, onNavigate }) {
         </div>
         <KeySignals
           signals={[
-            { name: 'NUPL', value: live.nupl?.toFixed(3) || '\u2014', status: live.nupl < 0 ? 'bull' : live.nupl > 0.7 ? 'bear' : 'neutral', desc: 'Net Unrealized P/L', pct: Math.min(Math.max((live.nupl + 1) * 50, 0), 100), info: INFO.nupl },
+            { name: 'NUPL', value: calc.nupl?.toFixed(3) || '\u2014', status: calc.nupl < 0 ? 'bull' : calc.nupl > 0.7 ? 'bear' : 'neutral', desc: 'Net Unrealized P/L', pct: Math.min(Math.max((calc.nupl + 1) * 50, 0), 100), info: INFO.nupl },
             { name: 'RSI 14D', value: live.rsi?.toFixed(0) || '\u2014', status: live.rsi < 30 ? 'bull' : live.rsi > 70 ? 'bear' : 'neutral', desc: 'Momentum', pct: live.rsi || 50, info: INFO.rsi },
-            { name: 'Puell', value: live.puellMultiple?.toFixed(2) || '\u2014', status: live.puellMultiple < 0.5 ? 'bull' : 'neutral', desc: 'Puell Multiple', pct: Math.min((live.puellMultiple || 0) * 25, 100), info: INFO.puell },
+            { name: 'Puell', value: calc.puell?.toFixed(2) || '\u2014', status: calc.puell < 0.4 ? 'bull' : 'neutral', desc: 'Puell Multiple', pct: Math.min((calc.puell || 0) * 25, 100), info: INFO.puell },
             { name: 'MVRV Z', value: calc.mvrvz?.toFixed(2) || '\u2014', status: calc.mvrvz < 0 ? 'bull' : calc.mvrvz > 6 ? 'bear' : 'neutral', desc: 'Z-Score', pct: Math.min(Math.max((calc.mvrvz + 1) * 15, 0), 100), info: 'Market Value to Realized Value Z-Score' },
           ]}
           onViewAll={onNavigate ? () => onNavigate('onchain') : undefined}

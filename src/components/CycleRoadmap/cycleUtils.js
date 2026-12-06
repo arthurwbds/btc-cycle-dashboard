@@ -1,5 +1,6 @@
 import { daysBetween } from '../../utils/format';
 import { DS } from '../../config/design';
+import { BOTTOM_WINDOW, TOP_SPACING } from '../../config/constants';
 
 // ── Date helpers ────────────────────────────────────────────────
 
@@ -48,19 +49,10 @@ export function dateToPercent(date, timelineStart, timelineEnd) {
  * @returns {Date}
  */
 export function calcATLDate(halvingDate, athDate, nextHalvingDate, timingArray) {
-  const methods = [
-    { date: addDays(athDate, 383),          conf: timingArray[0].conf },
-    { date: addDays(halvingDate, 863),      conf: timingArray[1].conf },
-    { date: addDays(nextHalvingDate, -513), conf: timingArray[2].conf },
-  ];
-
-  const totalWeight = methods.reduce((s, m) => s + m.conf, 0);
-  const weightedMs  = methods.reduce(
-    (s, m) => s + m.date.getTime() * m.conf,
-    0,
-  );
-
-  return new Date(weightedMs / totalWeight);
+  // Révision du 6 déc. 2026 : les trois règles « ATH + 383 j », « halving + 863 j » et
+  // « prochain halving − 513 j » pointaient vers sept.–nov. 2026 et ont été dépassées.
+  // Repère retenu : médiane de la fenêtre déduite des épisodes sous le prix réalisé.
+  return new Date(BOTTOM_WINDOW.median);
 }
 
 /**
@@ -120,9 +112,9 @@ export function calcMilestones(
   const items = [
     { label: 'Halving',        date: new Date(halvingDate),     price: null,      icon: '\u23F3' },
     { label: 'ATH',            date: new Date(athDate),         price: athPrice,  icon: '\uD83D\uDE80' },
-    { label: 'ATL est.',       date: new Date(atlDate),         price: cvddPrice, icon: '\uD83D\uDCC9' },
+    { label: 'ATL window',     date: new Date(atlDate),         price: null,      icon: '\uD83D\uDCC9' },
     { label: 'Next Halving',   date: new Date(nextHalvingDate), price: null,      icon: '\u23F3' },
-    { label: 'Next ATH est.',  date: new Date(nextAthDate),     price: null,      icon: '\u2B50' },
+    { label: 'Top marker',     date: addDays(athDate, TOP_SPACING.mean), price: null, icon: '\u2B50' },
   ];
 
   return items.map((m) => ({
@@ -141,19 +133,13 @@ export function calcMilestones(
 export function calcCountdown(halvingDate, athDate, nextHalvingDate, timingArray) {
   const now = new Date();
 
-  const dates = [
-    addDays(athDate, 383),
-    addDays(halvingDate, 863),
-    addDays(nextHalvingDate, -513),
-  ];
-
-  const daysRemaining = dates.map(
-    (d) => Math.round((d.getTime() - now.getTime()) / 86400000),
-  );
+  // Jours restants jusqu'au début et jusqu'à la fin de la fenêtre du creux
+  const toStart = Math.round((new Date(BOTTOM_WINDOW.start).getTime() - now.getTime()) / 86400000);
+  const toEnd = Math.round((new Date(BOTTOM_WINDOW.end).getTime() - now.getTime()) / 86400000);
 
   return {
-    minDays: Math.min(...daysRemaining),
-    maxDays: Math.max(...daysRemaining),
+    minDays: Math.max(0, toStart),
+    maxDays: toEnd,
   };
 }
 

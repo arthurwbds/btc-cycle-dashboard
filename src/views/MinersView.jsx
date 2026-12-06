@@ -22,7 +22,7 @@ export default function MinersView({ live, calc, mob, hrHist }) {
       <ImagePlaceholder variant="section" section="miners" overlay="bottom" src="/panel10.png" />
       <div className="stat-grid">
         <StatCard label="Hash Rate" value={`${hr.toFixed(0)} EH/s`} delta={d.hashrate} status="neutral" fake={isFake(live.fakes, 'hashrate')} />
-        <StatCard label="Puell Multiple" value={calc.puell.toFixed(2)} detail={calc.puell < 0.5 ? 'Zone achat' : calc.puell > 4 ? 'Zone top' : 'Neutre'} delta={d.puellMultiple} status={calc.puell < 0.5 ? 'up' : calc.puell > 4 ? 'down' : 'neutral'} fake={isFake(live.fakes, 'puellMultiple')} />
+        <StatCard label="Puell Multiple" value={calc.puell.toFixed(2)} detail={calc.puell < 0.4 ? 'Niveau des creux passés' : calc.puell < 0.6 ? 'Bas, sans capitulation' : calc.puell > 4 ? 'Zone top' : 'Neutre'} status={calc.puell < 0.4 ? 'up' : calc.puell > 4 ? 'down' : 'neutral'} fake={!calc.cyc && isFake(live.fakes, 'puellMultiple')} />
         <StatCard label="Mining Margin" value={`${calc.margin.toFixed(1)}%`} detail={`MC: $${fP(MC)}`} delta={d.price} status={calc.margin < 0 ? 'down' : calc.margin < 15 ? 'up' : 'neutral'} fake={isFake(live.fakes, 'price')} />
         <StatCard label="Score Miners" value={`${calc.miners}/100`} status={calc.miners < 25 ? 'up' : calc.miners > 70 ? 'down' : 'neutral'} fake={isFake(live.fakes, 'puellMultiple', 'price')} />
       </div>
@@ -30,13 +30,18 @@ export default function MinersView({ live, calc, mob, hrHist }) {
       <div className="card">
         <div className="card-header"><div className="card-title">📊 Marge & Rentabilité</div></div>
         <div className="card-body">
+          <div style={{ fontSize: 14, color: DSCard.text2, lineHeight: 1.6, marginBottom: 14 }}>
+            Hashprice : 19 $/PH/jour le 5 déc. 2026, plus bas historique (55 $ au creux de 2022). Puell recalculé chaque jour sur l’émission en dollars (Coin Metrics) ;
+            aux creux de cycle passés il valait 0,29 à 0,39. Le compteur d’ETF du flux ne couvre qu’une partie des fonds : les ETF spot américains détenaient environ 1 186 000 BTC le 4 déc. 2026.
+            Coût de minage : estimation fixe de fév. 2026.
+          </div>
           <div style={{ display: 'grid', gridTemplateColumns: mob ? '1fr' : '1fr 1fr 1fr', gap: 16 }}>
             {[
               { l: 'Prix BTC', v: `$${fP(live.price)}`, c: DSCard.text, fk: isFake(live.fakes, 'price') },
               { l: 'Coût de minage', v: `$${fP(MC)}`, c: DSCard.warn },
               { l: 'Marge', v: `${calc.margin.toFixed(1)}%`, c: calc.margin > 0 ? DSCard.up : DSCard.down, fk: isFake(live.fakes, 'price') },
               { l: 'Difficulté', v: `${(diff / 1e12).toFixed(1)}T`, c: DSCard.text, fk: isFake(live.fakes, 'difficulty') },
-              { l: 'ETF BTC Total', v: live.etfBtcTotal ? `${fP(live.etfBtcTotal)} BTC` : 'N/A', c: DSCard.accent, fk: isFake(live.fakes, 'etfBtcTotal') },
+              { l: 'ETF BTC (flux partiel)', v: live.etfBtcTotal ? `${fP(live.etfBtcTotal)} BTC` : 'N/A', c: DSCard.accent, fk: isFake(live.fakes, 'etfBtcTotal') },
               { l: 'ETF Flow', v: live.etfFlowBtc ? `${live.etfFlowBtc > 0 ? '+' : ''}${fP(live.etfFlowBtc)} BTC` : 'N/A', c: live.etfFlowBtc > 0 ? DSCard.up : DSCard.down, fk: isFake(live.fakes, 'etfFlowBtc') }
             ].map((item, i) => (
               <div key={i} style={{ padding: '14px 16px', background: DSCard.borderLight, borderRadius: 10, border: item.fk ? '1px solid rgba(239,68,68,0.25)' : 'none' }}>
@@ -56,7 +61,7 @@ export default function MinersView({ live, calc, mob, hrHist }) {
           </div>
           <div className="card-body"><HashRibbonsChart hrHist={hrHist} mob={mob} /></div>
         </div>
-        <PriceLevels price={live.price} margin={calc.margin} mob={mob} rp={calc.rp} sthRp={calc.sthRp} lthRp={calc.lthRp} w200={calc.sma200} cvdd={calc.cvdd} />
+        <PriceLevels price={live.price} margin={calc.margin} mob={mob} rp={calc.rp} sthRp={calc.sthRp} lthRp={calc.lthRp} w200={calc.w200} cvdd={calc.cvdd} />
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: mob ? '1fr' : '1fr 1fr', gap: 24 }}>
